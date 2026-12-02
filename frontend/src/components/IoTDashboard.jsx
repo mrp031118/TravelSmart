@@ -25,9 +25,13 @@ function IoTDashboard() {
     const [lecturas, setLecturas] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
+    const [actualizando, setActualizando] = useState(false);
 
     const cargarDatos = useCallback(async () => {
+        if (actualizando) return;
+
         try {
+            setActualizando(true);
             setError("");
 
             const [devices, readings] = await Promise.all([
@@ -37,13 +41,17 @@ function IoTDashboard() {
 
             setDispositivos(Array.isArray(devices) ? devices : []);
             setLecturas(Array.isArray(readings) ? readings : []);
+
         } catch (err) {
             console.error("Error al cargar monitoreo IoT:", err);
-            setError("No se pudo conectar con el servidor. Verifica que el backend esté activo.");
+            setError(
+                "No se pudo actualizar la información. Verifica que el backend esté activo."
+            );
         } finally {
             setCargando(false);
+            setActualizando(false);
         }
-    }, []);
+    }, [actualizando]);
 
     useEffect(() => {
         cargarDatos();
@@ -118,12 +126,15 @@ function IoTDashboard() {
     };
 
     const obtenerCoordenadasGrafico = (datos) => {
-        const registros = datos
-            .filter((item) => Number.isFinite(Number(item.reading_value)));
+        const registros = datos.filter(
+            (item) => Number.isFinite(Number(item.reading_value))
+        );
 
         if (registros.length === 0) return [];
 
-        const valores = registros.map((item) => Number(item.reading_value));
+        const valores = registros.map(
+            (item) => Number(item.reading_value)
+        );
 
         const minimo = Math.min(...valores);
         const maximo = Math.max(...valores);
@@ -132,10 +143,10 @@ function IoTDashboard() {
         return registros.map((item, indice) => {
             const x = registros.length <= 1
                 ? 50
-                : (indice / (registros.length - 1)) * 100;
+                : 4 + (indice / (registros.length - 1)) * 92;
 
             const valor = Number(item.reading_value);
-            const y = 85 - ((valor - minimo) / rango) * 70;
+            const y = 22 - ((valor - minimo) / rango) * 16;
 
             return {
                 x,
@@ -163,14 +174,6 @@ function IoTDashboard() {
                     </div>
                 </div>
 
-                <button
-                    className="iot-refresh-button"
-                    onClick={cargarDatos}
-                    title="Actualizar datos"
-                >
-                    <RefreshCw size={17} />
-                    Actualizar
-                </button>
             </header>
 
             <main className="iot-container">
@@ -273,10 +276,13 @@ function IoTDashboard() {
                                 </div>
 
                                 {datosGrafico.length > 0 ? (
-                                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                                        <line x1="0" y1="15" x2="100" y2="15" />
-                                        <line x1="0" y1="50" x2="100" y2="50" />
-                                        <line x1="0" y1="90" x2="100" y2="90" />
+                                    <svg
+                                        viewBox="0 0 100 27"
+                                        preserveAspectRatio="xMidYMid meet"
+                                    >
+                                        <line x1="0" y1="6" x2="100" y2="6" />
+                                        <line x1="0" y1="14" x2="100" y2="14" />
+                                        <line x1="0" y1="22" x2="100" y2="22" />
 
                                         {datosGrafico.length > 1 && (
                                             <polyline
@@ -332,10 +338,13 @@ function IoTDashboard() {
                                 </div>
 
                                 {datosGraficoHumedad.length > 0 ? (
-                                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                                        <line x1="0" y1="15" x2="100" y2="15" />
-                                        <line x1="0" y1="50" x2="100" y2="50" />
-                                        <line x1="0" y1="90" x2="100" y2="90" />
+                                    <svg
+                                        viewBox="0 0 100 27"
+                                        preserveAspectRatio="xMidYMid meet"
+                                    >
+                                        <line x1="0" y1="6" x2="100" y2="6" />
+                                        <line x1="0" y1="14" x2="100" y2="14" />
+                                        <line x1="0" y1="22" x2="100" y2="22" />
 
                                         {datosGraficoHumedad.length > 1 && (
                                             <polyline
